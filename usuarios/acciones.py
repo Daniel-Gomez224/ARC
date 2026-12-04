@@ -52,10 +52,12 @@ class Acciones:
     def proximasAcciones(self, usuario):
         print("""
         Acciones disponibles:
-        - Programas de formación (1)
-        - Registro Calificado (2)
+        - Registro Calificado (1)
+        - Programas Formacion (2)
         - Eliminar programa (3)
-        - Salir (4)
+        - Actualizar perfil (4)
+        - Crear usuario de calidad (5)
+        - Salir (6)
         """)
         accion = input("¿Que quieres hacer?: ")
 
@@ -68,9 +70,15 @@ class Acciones:
         elif accion == "3":
             print("Esta opción todavía no está programada")
             self.proximasAcciones(usuario)
-        elif accion == "4":
+        elif accion == "6":
             print(f"ok {self.texto(usuario[1])}, hasta pronto!!")
             exit()
+        elif accion == "5":
+            self.actualizarPerfil()
+            self.proximasAcciones(usuario)
+        elif accion == "4":
+            self.crearUsuarioCalidad(usuario)
+            self.proximasAcciones(usuario)
         else:
             print("Opción no válida")
             self.proximasAcciones(usuario)

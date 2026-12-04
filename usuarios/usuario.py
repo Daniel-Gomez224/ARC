@@ -50,3 +50,33 @@ class Usuario:
         result = cursor.fetchone()
 
         return result
+       
+    def actualizar(self, correo_actual):
+        sql = "UPDATE usuarios SET nombre = %s, apellidoUsuario = %s, correo = %s WHERE correo = %s"
+        usuario = (self.nombre, self.apellidoUsuario, self.correo, correo_actual)
+        try:
+            cursor.execute(sql, usuario)
+            database.commit()
+            result = [cursor.rowcount, self]
+        except Exception as e:
+            print(e)
+            result = [0, self]
+
+        return result
+
+    def cambiarContrasena(self, correo_actual):
+        # Cifrar contraseña
+        cifrado = hashlib.sha256()
+        cifrado.update(self.contrasena.encode('utf8'))
+
+        sql = "UPDATE usuarios SET contrasena = %s WHERE correo = %s"
+        usuario = (base64.b64encode(cifrado.digest()).decode('ascii'), correo_actual)
+        try:
+            cursor.execute(sql, usuario)
+            database.commit()
+            result = [cursor.rowcount, self]
+        except Exception as e:
+            print(e)
+            result = [0, self]
+
+        return result
