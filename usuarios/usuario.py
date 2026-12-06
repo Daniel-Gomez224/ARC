@@ -4,7 +4,7 @@ import hashlib
 import usuarios.conexion as conexion
 
 connect = conexion.conectar()
-database = connect[0]  
+database = connect[0]
 cursor = connect[1]
 
 class Usuario:
@@ -50,7 +50,7 @@ class Usuario:
         result = cursor.fetchone()
 
         return result
-       
+
     def actualizar(self, correo_actual):
         sql = "UPDATE usuarios SET nombre = %s, apellidoUsuario = %s, correo = %s WHERE correo = %s"
         usuario = (self.nombre, self.apellidoUsuario, self.correo, correo_actual)
