@@ -1,4 +1,5 @@
 import usuarios.usuario as modelo
+from programas import acciones as accionesProgramas
 import datetime
 
 
@@ -36,6 +37,7 @@ class Acciones:
             login = usuario.identificar()
     
             if login:
+                self.correo = correo
                 print(f"\nBienvenido {self.texto(login[1])}, ha ingresado correctamente en el sistema")
                 self.proximasAcciones(login)
             else:
@@ -55,30 +57,89 @@ class Acciones:
         - Registro Calificado (1)
         - Programas Formacion (2)
         - Eliminar programa (3)
-        - Actualizar perfil (4)
-        - Crear usuario de calidad (5)
-        - Salir (6)
+        - Salir (4)
+        - Actualizar perfil (5)
+        - Crear usuario de calidad (6)
         """)
         accion = input("¿Que quieres hacer?: ")
 
         if accion == "1":
-            print("Esta opción todavía no está programada")
+            programas = accionesProgramas.AccionesProgramas()
+            programas.registroCalificado(usuario)
             self.proximasAcciones(usuario)
         elif accion == "2":
-            print("Esta opción todavía no está programada")
+            programas = accionesProgramas.AccionesProgramas()
+            programas.programasFormacion(usuario)
             self.proximasAcciones(usuario)
         elif accion == "3":
             print("Esta opción todavía no está programada")
             self.proximasAcciones(usuario)
-        elif accion == "6":
+        elif accion == "4":
             print(f"ok {self.texto(usuario[1])}, hasta pronto!!")
             exit()
         elif accion == "5":
             self.actualizarPerfil()
             self.proximasAcciones(usuario)
-        elif accion == "4":
+        elif accion == "6":
             self.crearUsuarioCalidad(usuario)
             self.proximasAcciones(usuario)
         else:
             print("Opción no válida")
             self.proximasAcciones(usuario)
+
+    def actualizarPerfil(self):
+        print("\nVale!! Vamos a actualizar tu perfil...")
+
+        nombre = input("¿Cual es tu nombre?: ")
+        apellidoUsuario = input("¿Cuales son tus apellidos?: ")
+        correo = input("Digita tu email: ")
+
+        usuario = modelo.Usuario(nombre, apellidoUsuario, '', correo, '', '', '', '')
+        actualizado = usuario.actualizar(self.correo)
+
+        if actualizado[0] >= 1:
+            self.correo = correo
+            print(f"\nPerfecto {actualizado[1].nombre} tu perfil se actualizó")
+        else:
+            print("\nNo se pudo actualizar el perfil!!")
+
+        cambiar = input("¿Quieres cambiar tu contraseña? (s/n): ")
+
+        if cambiar == "s":
+            contrasena = input("Digita tu nueva contraseña: ")
+
+            usuario = modelo.Usuario('', '', '', self.correo, contrasena, '', '', '')
+            cambio = usuario.cambiarContrasena(self.correo)
+
+            if cambio[0] >= 1:
+                print("\nTu contraseña se actualizó")
+            else:
+                print("\nNo se pudo cambiar la contraseña!!")
+
+    def crearUsuarioCalidad(self, usuario):
+        rol_calidad = 6  # id del rol Aseguramiento de Calidad en la tabla roles
+
+        # El rol viene en la última columna de la fila del login
+        if usuario[-1] != rol_calidad:
+            print("\nNo tienes permiso para crear usuarios de calidad")
+            return
+
+        print("\nOk!! Vamos a crear un usuario de calidad...")
+
+        nombre = input("¿Cual es el nombre?: ")
+        apellidoUsuario = input("¿Cuales son los apellidos?: ")
+        numero_identificacion = input("Digita el numero de identificacion: ")
+        correo = input("Digita el email: ")
+        contrasena = input("Digita una contraseña temporal: ")
+
+        fecha_registro = datetime.datetime.now()
+        idPrograma_FK = input("Digita el id de programa: ")
+        idrol_FK = rol_calidad
+
+        nuevo = modelo.Usuario(nombre, apellidoUsuario, numero_identificacion, correo, contrasena, fecha_registro, idPrograma_FK, idrol_FK)
+        registro = nuevo.registrar()
+
+        if registro[0] >= 1:
+            print(f"\nPerfecto {registro[1].nombre} quedó creado con el email {registro[1].correo}")
+        else:
+            print("\nNo se creó el usuario correctamente!!")

@@ -4,7 +4,7 @@ import hashlib
 import usuarios.conexion as conexion
 
 connect = conexion.conectar()
-database = connect[0]
+database = connect[0]  
 cursor = connect[1]
 
 class Usuario:
