@@ -76,14 +76,14 @@ class Acciones:
             print("Esta opción todavía no está programada")
             self.proximasAcciones(usuario)
         elif accion == "4":
-            print(f"ok {self.texto(usuario[1])}, hasta pronto!!")
-            exit()
-        elif accion == "5":
             self.actualizarPerfil()
             self.proximasAcciones(usuario)
-        elif accion == "6":
+        elif accion == "5":
             self.crearUsuarioCalidad(usuario)
             self.proximasAcciones(usuario)
+        elif accion == "6":
+            print(f"ok {self.texto(usuario[1])}, hasta pronto!!")
+            exit()
         else:
             print("Opción no válida")
             self.proximasAcciones(usuario)
