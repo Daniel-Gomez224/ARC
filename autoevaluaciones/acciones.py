@@ -49,7 +49,7 @@ class AccionesAutoevaluacion:
             print("Opción no válida")
 
     def crearAutoevaluacion(self, usuario, autoevaluacion):
-        if not roles.esRegional(usuario):
+        if not roles.esCalidad(usuario):
             print("\nSolo Aseguramiento de Calidad Regional puede crear autoevaluaciones")
             return
 
