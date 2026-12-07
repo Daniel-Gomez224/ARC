@@ -19,3 +19,13 @@ def esDireccion(usuario):
 
 def esRegional(usuario):
     return usuario[-1] == ROL_REGIONAL
+
+
+# Administrativos que ven los resultados de todo su centro
+# (subdirector y coordinadores). Si en la tabla roles existe el rol de
+# líder de SIGA, agrega aquí su id.
+ROLES_ADMIN_CENTRO = (2, 3, 4)
+
+
+def esAdminCentro(usuario):
+    return usuario[-1] in ROLES_ADMIN_CENTRO

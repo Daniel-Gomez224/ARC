@@ -1,164 +1,82 @@
-import usuarios.usuario as modelo
-import usuarios.roles as roles
-from programas import acciones as accionesProgramas
-from autoevaluaciones import acciones as accionesAutoevaluacion
+import base64
 import datetime
+import hashlib
+import usuarios.conexion as conexion
 
+connect = conexion.conectar()
+database = connect[0]
+cursor = connect[1]
 
-class Acciones:
+class Usuario:
 
-    def registro(self):
-        print("\nOk!! Vamos a registrarte en el sistema...")
-        
-        nombre = input("¿Cual es tu nombre?: ")
-        apellidoUsuario = input("¿Cuales son tus apellidos?: ")
-        numero_identificacion = input("Digita tu numero de identificacion: ")
-        correo = input("Digita tu email: ")
-        contrasena = input("Digita tu contraseña: ")
-         
-        fecha_registro = datetime.datetime.now()
-        idPrograma_FK = input("Digita tu id de programa: ")
-        idrol_FK = input("Digita tu id de rol: ")
-        
-        usuario = modelo.Usuario(nombre, apellidoUsuario, numero_identificacion, correo, contrasena, fecha_registro, idPrograma_FK, idrol_FK)
-        registro = usuario.registrar()
+    def __init__(self, nombre, apellidos, numero, email, password, datetime, idPrograma_FK, idrol_FK):
+        self.nombre = nombre
+        self.apellidoUsuario = apellidos
+        self.numero_identificacion = numero
+        self.correo = email
+        self.contrasena = password
+        self.fecha_registro = datetime
+        self.idPrograma_FK = idPrograma_FK
+        self.idrol_FK = idrol_FK
 
-        if registro[0] >= 1:
-            print(f"\nPerfecto {registro[1].nombre} te has registrado con el email {registro[1].correo}")
-        else:
-            print("\nNo te has registrado correctamente!!")
+    def registrar(self):
+        fecha = datetime.datetime.now()
 
-    def login(self):
-        print("\nVale!! Identificate en el sistema...")
+        # Cifrar contraseña
+        cifrado = hashlib.sha256()
+        cifrado.update(self.contrasena.encode('utf8'))
 
+        sql = "INSERT INTO usuarios (nombre, apellidoUsuario, numero_identificacion, correo, contrasena, fecha_registro, idPrograma_FK, idrol_FK) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+        usuario = (self.nombre, self.apellidoUsuario, self.numero_identificacion, self.correo, base64.b64encode(cifrado.digest()).decode('ascii'), self.fecha_registro, self.idPrograma_FK, self.idrol_FK)
         try:
-            correo = input("Digita tu email: ")
-            password = input("Digita tu contraseña: ")
-    
-            usuario = modelo.Usuario('', '', '', correo, password, '', '', '')
-            login = usuario.identificar()
-    
-            if login:
-                self.correo = correo
-                print(f"\nBienvenido {self.texto(login[1])}, ha ingresado correctamente en el sistema")
-                self.proximasAcciones(login)
-            else:
-                print("Correo o contraseña incorrectos")
+            cursor.execute(sql, usuario)
+            database.commit()
+            result = [cursor.rowcount, self]
         except Exception as e:
-            print(f"Login incorrecto!! {type(e).__name__}: {e}")
+            print(e)
+            result = [0, self]
 
-    def texto(self, valor):
-        # Las columnas varbinary llegan como bytes
-        if isinstance(valor, (bytes, bytearray)):
-            return valor.decode('utf8').rstrip('\x00')
-        return valor
+        return result
 
-    def proximasAcciones(self, usuario):
-        print("""
-        Acciones disponibles:
-        - Registro Calificado (1)
-        - Programas Formacion (2)
-        - Eliminar programa (3)
-        - Salir (4)
-        - Actualizar perfil (5)
-        - Crear usuario de calidad (6)
-        - Autoevaluación (7)
-        """)
-        accion = input("¿Que quieres hacer?: ")
+    def identificar(self):
+        sql = "SELECT * FROM usuarios WHERE correo = %s AND contrasena = %s"
 
-        if accion == "1":
-            programas = accionesProgramas.AccionesProgramas()
-            programas.registroCalificado(usuario)
-            self.proximasAcciones(usuario)
-        elif accion == "2":
-            programas = accionesProgramas.AccionesProgramas()
-            programas.programasFormacion(usuario)
-            self.proximasAcciones(usuario)
-        elif accion == "3":
-            print("Esta opción todavía no está programada")
-            self.proximasAcciones(usuario)
-        elif accion == "4":
-            print(f"ok {self.texto(usuario[1])}, hasta pronto!!")
-            exit()
-        elif accion == "5":
-            self.actualizarPerfil()
-            self.proximasAcciones(usuario)
-        elif accion == "6":
-            self.crearUsuarioCalidad(usuario)
-            self.proximasAcciones(usuario)
-        elif accion == "7":
-            autoevaluacion = accionesAutoevaluacion.AccionesAutoevaluacion()
-            autoevaluacion.menu(usuario)
-            self.proximasAcciones(usuario)
-        else:
-            print("Opción no válida")
-            self.proximasAcciones(usuario)
+        cifrado = hashlib.sha256()
+        cifrado.update(self.contrasena.encode('utf8'))
 
-    def actualizarPerfil(self):
-        print("\nVale!! Vamos a actualizar tu perfil...")
+        usuario = (self.correo, base64.b64encode(cifrado.digest()).decode('ascii'))
 
-        nombre = input("¿Cual es tu nombre?: ")
-        apellidoUsuario = input("¿Cuales son tus apellidos?: ")
-        correo = input("Digita tu email: ")
+        cursor.execute(sql, usuario)
+        result = cursor.fetchone()
 
-        usuario = modelo.Usuario(nombre, apellidoUsuario, '', correo, '', '', '', '')
-        actualizado = usuario.actualizar(self.correo)
+        return result
 
-        if actualizado[0] >= 1:
-            self.correo = correo
-            print(f"\nPerfecto {actualizado[1].nombre} tu perfil se actualizó")
-        else:
-            print("\nNo se pudo actualizar el perfil!!")
+    def actualizar(self, correo_actual):
+        sql = "UPDATE usuarios SET nombre = %s, apellidoUsuario = %s, correo = %s WHERE correo = %s"
+        usuario = (self.nombre, self.apellidoUsuario, self.correo, correo_actual)
+        try:
+            cursor.execute(sql, usuario)
+            database.commit()
+            result = [cursor.rowcount, self]
+        except Exception as e:
+            print(e)
+            result = [0, self]
 
-        cambiar = input("¿Quieres cambiar tu contraseña? (s/n): ")
+        return result
 
-        if cambiar == "s":
-            contrasena = input("Digita tu nueva contraseña: ")
+    def cambiarContrasena(self, correo_actual):
+        # Cifrar contraseña
+        cifrado = hashlib.sha256()
+        cifrado.update(self.contrasena.encode('utf8'))
 
-            usuario = modelo.Usuario('', '', '', self.correo, contrasena, '', '', '')
-            cambio = usuario.cambiarContrasena(self.correo)
+        sql = "UPDATE usuarios SET contrasena = %s WHERE correo = %s"
+        usuario = (base64.b64encode(cifrado.digest()).decode('ascii'), correo_actual)
+        try:
+            cursor.execute(sql, usuario)
+            database.commit()
+            result = [cursor.rowcount, self]
+        except Exception as e:
+            print(e)
+            result = [0, self]
 
-            if cambio[0] >= 1:
-                print("\nTu contraseña se actualizó")
-            else:
-                print("\nNo se pudo cambiar la contraseña!!")
-
-    def crearUsuarioCalidad(self, usuario):
-        # El rol viene en la última columna de la fila del login
-        if not roles.esCalidad(usuario):
-            print("\nNo tienes permiso para crear usuarios de calidad")
-            return
-
-        print("\nOk!! Vamos a crear un usuario de calidad...")
-
-        # Dirección General puede crear de los dos tipos; Regional solo Regional
-        if roles.esDireccion(usuario):
-            print("Tipo de usuario: Dirección General (1), Regional (2)")
-            tipo = input("Digita el tipo: ")
-            if tipo == "1":
-                rol_nuevo = roles.ROL_DIRECCION
-            elif tipo == "2":
-                rol_nuevo = roles.ROL_REGIONAL
-            else:
-                print("\nTipo no válido")
-                return
-        else:
-            rol_nuevo = roles.ROL_REGIONAL
-
-        nombre = input("¿Cual es el nombre?: ")
-        apellidoUsuario = input("¿Cuales son los apellidos?: ")
-        numero_identificacion = input("Digita el numero de identificacion: ")
-        correo = input("Digita el email: ")
-        contrasena = input("Digita una contraseña temporal: ")
-
-        fecha_registro = datetime.datetime.now()
-        idPrograma_FK = input("Digita el id de programa: ")
-        idrol_FK = rol_nuevo
-
-        nuevo = modelo.Usuario(nombre, apellidoUsuario, numero_identificacion, correo, contrasena, fecha_registro, idPrograma_FK, idrol_FK)
-        registro = nuevo.registrar()
-
-        if registro[0] >= 1:
-            print(f"\nPerfecto {registro[1].nombre} quedó creado con el email {registro[1].correo}")
-        else:
-            print("\nNo se creó el usuario correctamente!!")
+        return result

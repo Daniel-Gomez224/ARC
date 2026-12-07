@@ -1,6 +1,7 @@
 import usuarios.usuario as modelo
 import usuarios.roles as roles
 from programas import acciones as accionesProgramas
+from autoevaluaciones import acciones as accionesAutoevaluacion
 import datetime
 
 
@@ -58,9 +59,10 @@ class Acciones:
         - Registro Calificado (1)
         - Programas Formacion (2)
         - Eliminar programa (3)
-        - Actualizar perfil (4)
-        - Crear usuario de calidad (5)
-        - Salir (6)
+        - Salir (4)
+        - Actualizar perfil (5)
+        - Crear usuario de calidad (6)
+        - Autoevaluación (7)
         """)
         accion = input("¿Que quieres hacer?: ")
 
@@ -76,14 +78,18 @@ class Acciones:
             print("Esta opción todavía no está programada")
             self.proximasAcciones(usuario)
         elif accion == "4":
-            self.actualizarPerfil()
-            self.proximasAcciones(usuario)
-        elif accion == "5":
-            self.crearUsuarioCalidad(usuario)
-            self.proximasAcciones(usuario)
-        elif accion == "6":
             print(f"ok {self.texto(usuario[1])}, hasta pronto!!")
             exit()
+        elif accion == "5":
+            self.actualizarPerfil()
+            self.proximasAcciones(usuario)
+        elif accion == "6":
+            self.crearUsuarioCalidad(usuario)
+            self.proximasAcciones(usuario)
+        elif accion == "7":
+            autoevaluacion = accionesAutoevaluacion.AccionesAutoevaluacion()
+            autoevaluacion.menu(usuario)
+            self.proximasAcciones(usuario)
         else:
             print("Opción no válida")
             self.proximasAcciones(usuario)
