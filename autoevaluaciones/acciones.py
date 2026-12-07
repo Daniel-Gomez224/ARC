@@ -122,7 +122,7 @@ class AccionesAutoevaluacion:
                 print("No se guardó la nota (la nota es la misma o hubo un error)")
 
     def resultados(self, usuario, autoevaluacion):
-        if roles.esDireccion(usuario):
+        if roles.esCalidad(usuario):
             idCentro = None
         elif roles.esAdminCentro(usuario) or roles.esRegional(usuario):
             idCentro = autoevaluacion.centroDelUsuario(usuario[0])

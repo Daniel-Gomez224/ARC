@@ -75,7 +75,8 @@ class Acciones:
             programas.programasFormacion(usuario)
             self.proximasAcciones(usuario)
         elif accion == "3":
-            print("Esta opción todavía no está programada")
+            programas = accionesProgramas.AccionesProgramas()
+            programas.eliminarPrograma(usuario)
             self.proximasAcciones(usuario)
         elif accion == "4":
             print(f"ok {self.texto(usuario[1])}, hasta pronto!!")

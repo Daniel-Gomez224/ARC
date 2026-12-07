@@ -35,8 +35,8 @@ class AccionesProgramas:
             print("Opción no válida")
 
     def subirPrograma(self, usuario):
-        if not roles.esDireccion(usuario):
-            print("\nSolo Aseguramiento de Calidad Dirección General puede subir programas")
+        if not roles.esCalidad(usuario):
+            print("\nSolo Aseguramiento de Calidad puede subir programas")
             return
 
         print("\nOk!! Vamos a subir un programa...")
@@ -62,8 +62,8 @@ class AccionesProgramas:
             print("\nNo se registró el programa correctamente!!")
 
     def actualizarPrograma(self, usuario):
-        if not roles.esDireccion(usuario):
-            print("\nSolo Aseguramiento de Calidad Dirección General puede actualizar programas")
+        if not roles.esCalidad(usuario):
+            print("\nSolo Aseguramiento de Calidad puede actualizar programas")
             return
 
         print("\nOk!! Vamos a actualizar un programa...")
@@ -99,6 +99,45 @@ class AccionesProgramas:
         else:
             print("\nNo se actualizó el programa (no hubo cambios o el centro no existe)")
 
+    def eliminarPrograma(self, usuario):
+        if not roles.esCalidad(usuario):
+            print("\nSolo Aseguramiento de Calidad puede eliminar programas")
+            return
+
+        print("\nOk!! Vamos a eliminar un programa...")
+
+        idPrograma = input("Digita el código del programa a eliminar: ")
+
+        programa = modeloPrograma.Programa(idPrograma, '', '', '', '')
+        actual = programa.obtener()
+        if not actual:
+            print("\nNo existe un programa con ese código")
+            return
+
+        print(f"\nPrograma: {actual[1]}")
+        print(f"Duración: {actual[2]} horas | Modalidad: {actual[3]}")
+
+        # No se elimina un programa que ya tiene información asociada
+        dependencias = programa.dependencias()
+        if dependencias:
+            print("\nNo se puede eliminar el programa porque tiene información asociada:")
+            for nombre, cantidad in dependencias:
+                print(f"  - {cantidad} {nombre}")
+            return
+
+        confirmar = input(f"\n¿Seguro que quieres eliminar el programa {actual[1]}? Esta acción no se puede deshacer (s/n): ")
+
+        if confirmar != "s":
+            print("\nSe canceló la eliminación")
+            return
+
+        resultado = programa.eliminar()
+
+        if resultado[0] >= 1:
+            print(f"\nPerfecto el programa {actual[1]} se eliminó")
+        else:
+            print("\nNo se eliminó el programa (puede tener información asociada en otras tablas)")
+
     def listarProgramas(self):
         buscar = input("Escribe parte del nombre para buscar (Enter para ver todos): ")
 
@@ -133,8 +172,8 @@ class AccionesProgramas:
             print("Opción no válida")
 
     def agregarRegistroCalificado(self, usuario):
-        if not roles.esRegional(usuario):
-            print("\nSolo Aseguramiento de Calidad Regional puede agregar registros calificados")
+        if not roles.esCalidad(usuario):
+            print("\nSolo Aseguramiento de Calidad puede agregar registros calificados")
             return
 
         print("\nOk!! Vamos a agregar un registro calificado...")
