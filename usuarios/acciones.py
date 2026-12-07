@@ -1,4 +1,5 @@
 import usuarios.usuario as modelo
+import usuarios.roles as roles
 from programas import acciones as accionesProgramas
 import datetime
 
@@ -57,9 +58,9 @@ class Acciones:
         - Registro Calificado (1)
         - Programas Formacion (2)
         - Eliminar programa (3)
-        - Salir (4)
-        - Actualizar perfil (5)
-        - Crear usuario de calidad (6)
+        - Actualizar perfil (4)
+        - Crear usuario de calidad (5)
+        - Salir (6)
         """)
         accion = input("¿Que quieres hacer?: ")
 
@@ -117,14 +118,26 @@ class Acciones:
                 print("\nNo se pudo cambiar la contraseña!!")
 
     def crearUsuarioCalidad(self, usuario):
-        rol_calidad = 6  # id del rol Aseguramiento de Calidad en la tabla roles
-
         # El rol viene en la última columna de la fila del login
-        if usuario[-1] != rol_calidad:
+        if not roles.esCalidad(usuario):
             print("\nNo tienes permiso para crear usuarios de calidad")
             return
 
         print("\nOk!! Vamos a crear un usuario de calidad...")
+
+        # Dirección General puede crear de los dos tipos; Regional solo Regional
+        if roles.esDireccion(usuario):
+            print("Tipo de usuario: Dirección General (1), Regional (2)")
+            tipo = input("Digita el tipo: ")
+            if tipo == "1":
+                rol_nuevo = roles.ROL_DIRECCION
+            elif tipo == "2":
+                rol_nuevo = roles.ROL_REGIONAL
+            else:
+                print("\nTipo no válido")
+                return
+        else:
+            rol_nuevo = roles.ROL_REGIONAL
 
         nombre = input("¿Cual es el nombre?: ")
         apellidoUsuario = input("¿Cuales son los apellidos?: ")
@@ -134,7 +147,7 @@ class Acciones:
 
         fecha_registro = datetime.datetime.now()
         idPrograma_FK = input("Digita el id de programa: ")
-        idrol_FK = rol_calidad
+        idrol_FK = rol_nuevo
 
         nuevo = modelo.Usuario(nombre, apellidoUsuario, numero_identificacion, correo, contrasena, fecha_registro, idPrograma_FK, idrol_FK)
         registro = nuevo.registrar()

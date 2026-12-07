@@ -38,14 +38,35 @@ class Programa:
 
         return result
 
+    def obtener(self):
+        
+        sql = "SELECT idPrograma, nombrePrograma, duracion, modalidad, idArea_FK FROM programas_formacion WHERE idPrograma = %s"
+
+        cursor.execute(sql, (self.idPrograma,))
+        result = cursor.fetchone()
+
+        return result
+
+    def actualizar(self):
+        sql = "UPDATE programas_formacion SET nombrePrograma = %s, duracion = %s, modalidad = %s, idArea_FK = %s WHERE idPrograma = %s"
+        programa = (self.nombrePrograma, self.duracion, self.modalidad, self.idArea_FK, self.idPrograma)
+        try:
+            cursor.execute(sql, programa)
+            database.commit()
+            result = [cursor.rowcount, self]
+        except Exception as e:
+            print(e)
+            result = [0, self]
+
+        return result
+
 
 class RegistroCalificado:
 
-    def __init__(self, codigo, idPrograma_FK, fechaInicio, fechaFin):
+    def __init__(self, codigo, idPrograma_FK, fechaInicio):
         self.codigo = codigo
         self.idPrograma_FK = idPrograma_FK
         self.fechaInicio = fechaInicio
-        self.fechaFin = fechaFin
 
     def sumarMeses(self, fecha, meses):
         mes = fecha.month - 1 + meses
@@ -55,16 +76,18 @@ class RegistroCalificado:
         return datetime.date(anio, mes, dia)
 
     def calcularFechas(self):
-        renovacion = self.fechaFin - datetime.timedelta(days=367)
+        # La fecha fin no se digita: se calcula (fecha inicio + 7 años)
+        fin = self.sumarMeses(self.fechaInicio, 84)
+        renovacion = fin - datetime.timedelta(days=367)    # fecha fin - 367 días
         primera = self.sumarMeses(self.fechaInicio, 30)   # fecha inicio + 2,5 años
         segunda = self.sumarMeses(self.fechaInicio, 60)   # fecha inicio + 5 años
-        return [renovacion, primera, segunda]
+        return [fin, renovacion, primera, segunda]
 
     def registrar(self):
         fechas = self.calcularFechas()
 
         sql = "INSERT INTO registro_calificado (codigoRegistro, idPrograma_FK, fechaInicio, fechaFin, fechaRenovacion, fechaPrimeraAutoevaluacion, fechaSegundaAutoevaluacion) VALUES (%s, %s, %s, %s, %s, %s, %s)"
-        registro = (self.codigo, self.idPrograma_FK, self.fechaInicio, self.fechaFin, fechas[0], fechas[1], fechas[2])
+        registro = (self.codigo, self.idPrograma_FK, self.fechaInicio, fechas[0], fechas[1], fechas[2], fechas[3])
         try:
             cursor.execute(sql, registro)
             database.commit()

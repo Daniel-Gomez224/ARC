@@ -1,12 +1,9 @@
 import datetime
 import programas.programa as modeloPrograma
+import usuarios.roles as roles
 
 
 class AccionesProgramas:
-
-    def esCalidad(self, usuario):
-        rol_calidad = 6  # id del rol Aseguramiento de Calidad en la tabla roles
-        return usuario[-1] == rol_calidad
 
     def pedirFecha(self, mensaje):
         while True:
@@ -20,23 +17,26 @@ class AccionesProgramas:
         print("""
         Programas de formación:
         - Subir programa (1)
-        - Listar programas (2)
-        - Volver (3)
+        - Actualizar programa (2)
+        - Listar programas (3)
+        - Volver (4)
         """)
         accion = input("¿Que quieres hacer?: ")
 
         if accion == "1":
             self.subirPrograma(usuario)
         elif accion == "2":
-            self.listarProgramas()
+            self.actualizarPrograma(usuario)
         elif accion == "3":
+            self.listarProgramas()
+        elif accion == "4":
             return
         else:
             print("Opción no válida")
 
     def subirPrograma(self, usuario):
-        if not self.esCalidad(usuario):
-            print("\nNo tienes permiso para subir programas")
+        if not roles.esDireccion(usuario):
+            print("\nSolo Aseguramiento de Calidad Dirección General puede subir programas")
             return
 
         print("\nOk!! Vamos a subir un programa...")
@@ -60,6 +60,44 @@ class AccionesProgramas:
             print(f"\nPerfecto el programa {registro[1].nombrePrograma} quedó registrado")
         else:
             print("\nNo se registró el programa correctamente!!")
+
+    def actualizarPrograma(self, usuario):
+        if not roles.esDireccion(usuario):
+            print("\nSolo Aseguramiento de Calidad Dirección General puede actualizar programas")
+            return
+
+        print("\nOk!! Vamos a actualizar un programa...")
+
+        idPrograma = input("Digita el código del programa a actualizar: ")
+
+        actual = modeloPrograma.Programa(idPrograma, '', '', '', '').obtener()
+        if not actual:
+            print("\nNo existe un programa con ese código")
+            return
+
+        print("(Presiona Enter para dejar el dato como está)")
+        nombrePrograma = input(f"Nombre [{actual[1]}]: ") or actual[1]
+        duracion = input(f"Duración en horas [{actual[2]}]: ") or actual[2]
+        print("Modalidad: Presencial (1), Virtual (2), A distancia (3)")
+        opcion = input(f"Modalidad [{actual[3]}]: ")
+        idArea_FK = input(f"Id del centro de formación [{actual[4]}]: ") or actual[4]
+
+        modalidades = {"1": "Presencial", "2": "Virtual", "3": "A distancia"}
+        if opcion == "":
+            modalidad = actual[3]
+        elif opcion in modalidades:
+            modalidad = modalidades[opcion]
+        else:
+            print("\nModalidad no válida")
+            return
+
+        programa = modeloPrograma.Programa(idPrograma, nombrePrograma, duracion, modalidad, idArea_FK)
+        resultado = programa.actualizar()
+
+        if resultado[0] >= 1:
+            print(f"\nPerfecto el programa {resultado[1].nombrePrograma} se actualizó")
+        else:
+            print("\nNo se actualizó el programa (no hubo cambios o el centro no existe)")
 
     def listarProgramas(self):
         buscar = input("Escribe parte del nombre para buscar (Enter para ver todos): ")
@@ -95,8 +133,8 @@ class AccionesProgramas:
             print("Opción no válida")
 
     def agregarRegistroCalificado(self, usuario):
-        if not self.esCalidad(usuario):
-            print("\nNo tienes permiso para agregar registros calificados")
+        if not roles.esRegional(usuario):
+            print("\nSolo Aseguramiento de Calidad Regional puede agregar registros calificados")
             return
 
         print("\nOk!! Vamos a agregar un registro calificado...")
@@ -104,25 +142,21 @@ class AccionesProgramas:
         idPrograma_FK = input("Digita el código del programa: ")
         codigo = input("Digita el número del registro calificado: ")
         fechaInicio = self.pedirFecha("Fecha de inicio (AAAA-MM-DD): ")
-        fechaFin = self.pedirFecha("Fecha de fin (AAAA-MM-DD): ")
 
-        if fechaFin <= fechaInicio:
-            print("\nLa fecha de fin debe ser posterior a la de inicio")
-            return
-
-        registroCal = modeloPrograma.RegistroCalificado(codigo, idPrograma_FK, fechaInicio, fechaFin)
+        registroCal = modeloPrograma.RegistroCalificado(codigo, idPrograma_FK, fechaInicio)
         registro = registroCal.registrar()
 
         if registro[0] >= 1:
             print("\nPerfecto el registro calificado quedó guardado")
-            print(f"Fecha de renovación: {registro[2][0]}")
-            print(f"Primera autoevaluación: {registro[2][1]}")
-            print(f"Segunda autoevaluación: {registro[2][2]}")
+            print(f"Fecha de fin (7 años): {registro[2][0]}")
+            print(f"Fecha de renovación: {registro[2][1]}")
+            print(f"Primera autoevaluación: {registro[2][2]}")
+            print(f"Segunda autoevaluación: {registro[2][3]}")
         else:
             print("\nNo se guardó el registro calificado!!")
 
     def listarRegistrosCalificados(self):
-        registroCal = modeloPrograma.RegistroCalificado('', '', '', '')
+        registroCal = modeloPrograma.RegistroCalificado('', '', '')
         lista = registroCal.listar()
 
         if not lista:
